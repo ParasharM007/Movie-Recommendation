@@ -153,7 +153,7 @@ useEffect(() => {
 
         
       <section className=" flex flex-col items-center px-6 md:px-12 mt-10">
-        {(isError|| recommendations.length===0) && <h2 className="text-3xl font-semibold mb-6">Couldn't find the movie, try similar query</h2>}
+        {isError&& <h2 className="text-3xl font-semibold mb-6">Couldn't find the movie, try similar query</h2>}
         {recommendations.length!==0 && <h2 className="text-2xl font-semibold mb-6">Search Results</h2>}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {recommendations.length!==0 &&  recommendations.map((movie:any, index:any) => (
