@@ -13,7 +13,7 @@ export async function GET(req: Request){
     // we just have to return trending movies via tmdb:- 
     const res:AxiosResponse = await axios.get(`${TMDB_BASE_URL}/trending/movie/day?language=en-US&api_key=${apiKey}`)
     if(!res.data) return apiResponse(false,"Couldn't find trending movies", 400)
-    console.log("Trending movies :-  ",res.data)
+   //  console.log("Trending movies :-  ",res.data)
     const trending = Array.isArray(res.data.results)? res.data.results: [res.data.results]
      const movies:MovieData[] = trending.map((tmdbData: any) => ({
               id: tmdbData.id,

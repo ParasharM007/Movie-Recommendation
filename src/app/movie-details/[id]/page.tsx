@@ -1,17 +1,19 @@
 "use client";
 
 import  { useMemo, useState } from "react";
-import { Heading1, Loader2, Play, Star } from "lucide-react";
+import { Loader2, Play, Sparkles, Star } from "lucide-react";
 import { useParams } from "next/navigation";
 
 import { Heart, Check, Plus } from "lucide-react";
 import { useFetchMovie } from "@/helpers/hooks/queries/useFetchMovie";
 import { useUpdateUserTaste } from "@/helpers/hooks/mutation/useUpdateUserTaste";
 import poster from '../../../../public/image/poster_unavailable.png'
-import Image from "next/image";
+import axios from "axios";
 
 export default function MovieDetailsPage() {
   const [Id, setId] = useState<string>(""); // default: Avengers Infinity War :-299536
+  const [reviewSummary, setReviewSummary] = useState<string>("");
+const [isLoadingReview, setIsLoadingReview] = useState(false);
   
   // const [error, setError] = useState("");
 
@@ -19,6 +21,14 @@ export default function MovieDetailsPage() {
     if(!id){
       return <h1>Couldn't find movie id</h1>
     }
+ const handleMovieSummary = async () => {
+  setIsLoadingReview(true);
+  const res = await axios.get(`/api/movie-review-summary`, {
+    params: { movieId: id }
+  });
+  if (res.data.data) setReviewSummary(res.data.data);
+  setIsLoadingReview(false);
+};
 
     const { mutate } =useUpdateUserTaste()
 
@@ -146,6 +156,9 @@ export default function MovieDetailsPage() {
     Watchlist
   </button>
 
+
+  
+
 </div>
 
               
@@ -167,6 +180,34 @@ export default function MovieDetailsPage() {
                   {movie?.overview || "No overview available."}
                 </p>
               </div>
+
+          
+<div className="mt-7">
+  <h2 className="text-lg font-semibold">AI Review Summary</h2>
+  
+  {!reviewSummary && !isLoadingReview && (
+    <button
+      onClick={handleMovieSummary}
+      className="mt-3 flex items-center gap-2 cursor-pointer rounded-full border border-purple-500/30 bg-purple-500/10 px-4 py-2 text-sm hover:bg-purple-500/20 transition"
+    >
+      <Sparkles className="h-4 w-4 text-purple-400" />
+      Generate Review Summary
+    </button>
+  )}
+
+  {isLoadingReview && (
+    <div className="mt-3 flex items-center gap-2 text-sm text-white/60">
+      <Loader2 className="h-4 w-4 animate-spin" />
+      Analyzing reviews...
+    </div>
+  )}
+
+  {reviewSummary && (
+    <div className="mt-3 rounded-2xl border border-purple-500/20 bg-purple-500/5 p-4">
+      <p className="text-sm leading-7 text-white/75">{reviewSummary}</p>
+    </div>
+  )}
+</div>
 
               
               <div className="mt-8">

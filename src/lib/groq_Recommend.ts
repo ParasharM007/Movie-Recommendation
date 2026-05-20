@@ -1,11 +1,8 @@
 import Groq from "groq-sdk";
 import { buildUserPrompt } from "./buildUserPrompt";
-import { apiResponse } from "./apiResponse";
 import { UserTasteInput } from "@/types/UserTaste";
+import { groq, GROQ_MODEL } from "./groqClient";
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY!,
-});
 
 const SYSTEM_PROMPT = `
 You are an AI-powered movie recommendation engine for logged-in users.
@@ -24,7 +21,7 @@ RULES:
 - If a search query IS present:
   - The FIRST recommendation MUST be the exact movie that matches the search query, if it exists.
   - Search relevance must override genre preference.
-  - Generate EXACTLY 5 recommendations in total.
+  - Generate EXACTLY 10 recommendations in total.
 
 - You MUST include the field "mode" at the top level.
 - Never mix query and default formats in the same response.
@@ -83,7 +80,7 @@ export async function generateRecommendations(
   try {
     
   const completion = await groq.chat.completions.create({
-    model: "llama-3.1-8b-instant",
+    model: GROQ_MODEL,
     temperature: 0.55,
     max_tokens: 2500,
     messages: [

@@ -5,19 +5,16 @@
 import { searchQueryWithTMDB } from "@/helpers/services/tmdbSearchAPI";
 import { apiResponse } from "@/lib/apiResponse";
 import dbConnect from "@/lib/dbConnect";
-import { getHomeData } from "@/lib/getHomeData";
 import { getUserTaste } from "@/lib/getUserTaste";
-import { generateRecommendations } from "@/lib/groq";
+import { generateMovieSummary } from "@/lib/groq_MovieSummary";
+import { generateRecommendations } from "@/lib/groq_Recommend";
 import { authOptions } from "@/lib/options";
 import { searchQuerySchema } from "@/schemas/searchqueryschema";
 import { MovieData } from "@/types/MovieData";
 import { UserTasteInput } from "@/types/UserTaste";
-import axios from "axios";
 import { getServerSession, User } from "next-auth";
 
 export async function GET(req: Request) {
-  let TMDB_BASE_URL = process.env.TMDB_BASE_URL;
-  let TMDB_API_KEY = process.env.TMDB_API_KEY;
   await dbConnect();
   try {
     const { searchParams } = new URL(req.url);
@@ -45,7 +42,9 @@ export async function GET(req: Request) {
         return apiResponse(false, "Couldn't find movie", 400);
       if (data.length === 0)
         return apiResponse(true, "Didn't find any movie with this query", 200);
-      return apiResponse(true, "User is searching without login ", 200, data);
+      return apiResponse(true, "User is searching without login ", 200, {
+        movies:data, transcript:null
+      });
     }
     if (user) {
       //Now user is logged in and searching something:-
@@ -61,7 +60,7 @@ export async function GET(req: Request) {
         //We have to search ai given titles via tmdb:-
         if (!titles.aiEmpty) {
           const res = await Promise.allSettled(
-            titles.recommendations.slice(0, 5).map(async (rec: any) => {
+            titles.recommendations.slice(0, 10).map(async (rec: any) => {
               const data: MovieData[] | null = await searchQueryWithTMDB(rec?.title, rec?.reason);
               console.log("Data:-  ", data);
               if (!data || !data.length) return null;
@@ -77,11 +76,11 @@ export async function GET(req: Request) {
             }
         })
           console.log("raw results ",rawResults)
-          const flattened: (MovieData[] | null)[] = rawResults.flatMap((movie:any) => (movie ? movie : []));
+          const flattened: MovieData[] = rawResults.flatMap((movie:any) => (movie ? movie : []));
 
           const seen = new Set<number>();
 
-          const uniqueMovies: (MovieData[] | null)[] = flattened.filter((movie:any) => {
+          const uniqueMovies: MovieData[] = flattened.filter((movie:any) => {
             if (seen.has(movie.id)) {
               return false;
             }
@@ -97,12 +96,23 @@ export async function GET(req: Request) {
               400,
             );
           }
+          // we have to call voice func. here:- before returning
+          // const { audio }= await googleTTS(uniqueMovies)
+          // if(!audio) console.log("Audio couldn't generated")
+          
+          //we will call moviesummary fucn. here for web speech:- 
+          const transcript = await generateMovieSummary(uniqueMovies)
+          const sanitized = transcript.trim().replace(/\.+$/, "")
+          
 
           return apiResponse(
             true,
             "AI based recommendations fetched according to search",
             200,
-            uniqueMovies,
+            { 
+              movies: uniqueMovies,
+              transcript:sanitized || null
+            }
           );
         }
 
@@ -127,7 +137,7 @@ export async function GET(req: Request) {
                true,
                "Ai response failed, searched with TMDB directly ",
                200,
-               data,
+               {movies:data, transcript:null},
              );
          } catch (error) {
            return apiResponse(false, "Couldn't find movie", 400);
