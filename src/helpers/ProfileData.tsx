@@ -7,7 +7,6 @@ import { ExpectedResponse } from "@/types/ExpectedResponse";
 import { MovieData } from "@/types/MovieData";
 import { useQuery } from "@tanstack/react-query";
 import axios, { AxiosError, AxiosResponse } from "axios";
-import { Loader2 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import React from "react";
@@ -55,7 +54,7 @@ export default function ProfileData({ field , message}:Props) {
       );
     }
   return (
-    <div className="">
+    <div className="w-full ">
       {isError && (
         <div>
           <div className="min-h-screen flex flex-col justify-center items-center">
@@ -72,8 +71,8 @@ export default function ProfileData({ field , message}:Props) {
         </div>
       )}
       {isLoading ? (
-        <section>
-          <MoviesRowSkeleton />
+        <section >
+          <MoviesRowSkeleton count={6}/>
 
          
         </section>

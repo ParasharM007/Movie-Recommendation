@@ -1,0 +1,40 @@
+import { ErrorType } from "@/types/ErrorType";
+import { useQuery } from "@tanstack/react-query";
+import axios, { AxiosError } from "axios";
+
+ 
+   const fetchMovieFacts=async(title:string,year:string):Promise<string[]>=>{
+     const res = await axios.get(`/api/movie-easter-eggs`, {
+    params: {
+      title: title,
+      movieYear:year 
+    }
+  });
+    const sanitized= res.data.data.split('\n\n').filter(Boolean) ?? []
+    if(sanitized.length>0) localStorage.setItem('facts',JSON.stringify(sanitized))
+    return sanitized
+  }
+export const useFetchEasterEggs = (title:string, year:string,{enabled}:{enabled:boolean})=>{
+  const getCachedData=():string[] | undefined=>{
+    try {
+      const cachedFacts= localStorage.getItem('facts')
+    if(cachedFacts) {
+       return JSON.parse(cachedFacts) 
+    }
+  } catch(e) {
+    console.error("Invalid JSON", e)
+    return 
+  } 
+
+  }
+
+    return useQuery<string[],AxiosError<ErrorType>>({
+    queryKey: ["movie-facts", title],
+    queryFn: ()=>fetchMovieFacts(title, year),
+    enabled: enabled?? true,
+    refetchOnWindowFocus: false,
+    retry:1,
+    initialData:getCachedData
+  })
+    
+}

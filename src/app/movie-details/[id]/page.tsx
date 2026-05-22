@@ -1,7 +1,7 @@
 "use client";
 
-import  { useMemo, useState } from "react";
-import { Loader2, Play, Sparkles, Star } from "lucide-react";
+import  { useEffect, useMemo, useState } from "react";
+import { Egg, Loader2, Play, RefreshCcw, Sparkles, Star } from "lucide-react";
 import { useParams } from "next/navigation";
 
 import { Heart, Check, Plus } from "lucide-react";
@@ -9,35 +9,62 @@ import { useFetchMovie } from "@/helpers/hooks/queries/useFetchMovie";
 import { useUpdateUserTaste } from "@/helpers/hooks/mutation/useUpdateUserTaste";
 import poster from '../../../../public/image/poster_unavailable.png'
 import axios from "axios";
+import { useFetchMovieReviewSummary } from "@/helpers/hooks/queries/useFetchReviewSummary";
+import { useFetchEasterEggs } from "@/helpers/hooks/queries/useFetchEasterEggs";
+import { EasterEggModal } from "@/helpers/EasterEggsModal";
+import { QueryClient, useQueryClient } from "@tanstack/react-query";
 
 export default function MovieDetailsPage() {
   const [Id, setId] = useState<string>(""); // default: Avengers Infinity War :-299536
-  const [reviewSummary, setReviewSummary] = useState<string>("");
-const [isLoadingReview, setIsLoadingReview] = useState(false);
+  // const [isLoadingReview, setIsLoadingReview] = useState(false);
+  const [fetchMovieReviewSummary, setFetchMovieReviewSummary]= useState(false)
+  const [fetchMovieFacts, setFetchMovieFacts] = useState(false)
+  const [easterModalOpen, setIsEasterModalOpen] = useState(false)
+  const queryClient = useQueryClient()
+
   
-  // const [error, setError] = useState("");
+  
+  
+  const { id } =useParams<{ id: string }>();
+  if(!id){
+    return <h1>Couldn't find movie id</h1>
+  }
+  const cached:string | undefined = queryClient.getQueryData(['movie-review-summary', id])
+  if(cached) {
+console.log("Cached ",cached)
+  }
 
-   const { id } =useParams<{ id: string }>();
-    if(!id){
-      return <h1>Couldn't find movie id</h1>
-    }
- const handleMovieSummary = async () => {
-  setIsLoadingReview(true);
-  const res = await axios.get(`/api/movie-review-summary`, {
-    params: { movieId: id }
-  });
-  if (res.data.data) setReviewSummary(res.data.data);
-  setIsLoadingReview(false);
-};
-
-    const { mutate } =useUpdateUserTaste()
-
-    const { data, error, isError , isLoading } = useFetchMovie(id)
-          const movie = data?.data?.movie;
+   const { mutate } =useUpdateUserTaste()
+   const { data, error, isError , isLoading } = useFetchMovie(id)
+   const movie = data?.data?.movie;
           const videos = data?.data?.videos?.results;
           const credits = data?.data?.credits;
-        
-   
+   const movieYear = movie?.release_date?.split("-")[0] ?? "";
+  const {data:reviewSummary, isFetching:isFetchingReview, isError:isErrorReview, refetch:refetchMovieSummary} = useFetchMovieReviewSummary(id,{enabled:fetchMovieReviewSummary}  )
+  const {data: facts, isFetching:isFetchingFacts, isError:isErrorFacts, refetch:refetchFacts} = useFetchEasterEggs(movie?.title ?? movie?.original_title,
+    movieYear,
+    {enabled: !!movie && fetchMovieFacts})
+
+
+  
+
+
+ const handleMovieSummary = () => {
+  setFetchMovieReviewSummary(true)
+}
+const handleMovieFacts=async(title:string)=>{
+    setFetchMovieFacts(true)
+    setIsEasterModalOpen(true)
+  
+}
+
+
+useEffect(()=>{
+ if(facts){
+  setIsEasterModalOpen(true)
+ }
+},[facts])
+
 
 
   const trailerLinks = useMemo(() => {
@@ -183,9 +210,16 @@ const [isLoadingReview, setIsLoadingReview] = useState(false);
 
           
 <div className="mt-7">
-  <h2 className="text-lg font-semibold">AI Review Summary</h2>
+ {!isErrorReview && <div className="flex">
+   <h2 className="text-lg font-semibold">AI Review Summary</h2>
+   {cached && <span className="cursor-pointer m-1 mx-3 hover:text-purple-500" onClick={() => refetchMovieSummary()}>
+       <div className={isFetchingReview ? 'animate-spin' : ''}>
+    <RefreshCcw size={20} />
+  </div>
+    </span>}
+  </div>}
   
-  {!reviewSummary && !isLoadingReview && (
+  {!reviewSummary && !isFetchingReview && (
     <button
       onClick={handleMovieSummary}
       className="mt-3 flex items-center gap-2 cursor-pointer rounded-full border border-purple-500/30 bg-purple-500/10 px-4 py-2 text-sm hover:bg-purple-500/20 transition"
@@ -195,18 +229,75 @@ const [isLoadingReview, setIsLoadingReview] = useState(false);
     </button>
   )}
 
-  {isLoadingReview && (
+  {isFetchingReview && (
     <div className="mt-3 flex items-center gap-2 text-sm text-white/60">
       <Loader2 className="h-4 w-4 animate-spin" />
       Analyzing reviews...
     </div>
   )}
-
-  {reviewSummary && (
+ {isErrorReview && (
+  <div className="mt-3 flex items-center gap-2 text-sm text-red-400">
+    Error in review summary
+   <span className="cursor-pointer m-1 mx-3 hover:text-white" onClick={() => refetchMovieSummary()}>
+       
+    <RefreshCcw size={20} />
+  
+    </span>
+  </div>
+)}
+   
+  {reviewSummary && !isFetchingReview && !isErrorReview &&  (
     <div className="mt-3 rounded-2xl border border-purple-500/20 bg-purple-500/5 p-4">
       <p className="text-sm leading-7 text-white/75">{reviewSummary}</p>
     </div>
   )}
+</div>
+
+
+<div className="mt-7">
+  <h2 className="text-lg font-semibold">Easter Egg & Facts</h2>
+  
+  {!isFetchingFacts && (
+    <button
+      onClick={()=>handleMovieFacts(movie?.title)}
+      className="mt-3 flex items-center gap-2 cursor-pointer rounded-full border border-pink-500/30 bg-purple-500/10 px-4 py-2 text-sm hover:bg-purple-500/20 transition"
+    >
+      <Egg className="h-4 w-4 text-pink-300" />
+      Get easter egg
+    </button>
+  )}
+
+  {/* {isFetchingFacts && (
+    <div className="mt-3 flex items-center gap-2 text-sm text-white/60">
+      <Loader2 className="h-4 w-4 animate-spin" />
+      Fetching Easter eggs...
+    </div>
+  )} */}
+ {/* {isErrorFacts && (
+  <div className="mt-3 flex items-center gap-2 text-sm text-red-400">
+    Error in fetching facts
+    <span className="cursor-pointer m-1 mx-3 hover:text-white" onClick={() => refetchFacts()}>
+       
+    <RefreshCcw size={20} />
+  
+    </span>
+  </div>
+)} */}
+{
+  easterModalOpen && <EasterEggModal
+  isOpen={easterModalOpen}
+  isFetching={isFetchingFacts} 
+  isError={isErrorFacts}
+  facts={facts??[]} 
+  movieYear={movieYear}
+  onClose={()=>setIsEasterModalOpen(false)} 
+  onRefresh={refetchFacts}
+  movieTitle={movie.title}
+  />
+  
+}
+   
+ 
 </div>
 
               

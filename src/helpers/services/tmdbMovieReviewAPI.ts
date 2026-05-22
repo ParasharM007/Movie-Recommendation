@@ -1,6 +1,4 @@
-import { MovieData } from "@/types/MovieData";
 import axios from "axios";
-
 export async function movieReviews(movieId:string) {
     let TMDB_BASE_URL = process.env.TMDB_BASE_URL;
     
@@ -18,6 +16,10 @@ export async function movieReviews(movieId:string) {
   );
 
   if(data) console.log("Movie Review data:-  " ,data)
+
+  if (!data.results || data.results.length === 0) {
+  return data.results;
+}
     let temp= Array.isArray(data.results)? data.results: [data.results]
     const reviews = temp.map((item:any)=> {
         return item.content

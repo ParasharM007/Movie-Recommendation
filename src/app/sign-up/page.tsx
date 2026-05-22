@@ -27,7 +27,7 @@ const signUp = () => {
 
 
         if(!email || !password){
-          toast('Please provide your credentials')
+          toast('Please provide your details')
           return
         }
         mutate({email, password})
@@ -51,6 +51,11 @@ const signUp = () => {
               className="w-full border text-white rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-white"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              onKeyDown={(e)=>{
+              if(e.key==="Enter"){
+                handleRegister()
+              }
+            }}
             />
   
             <input
@@ -59,6 +64,11 @@ const signUp = () => {
               className="w-full border text-white rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-white"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              onKeyDown={(e)=>{
+              if(e.key==="Enter"){
+                handleRegister()
+              }
+            }}
             />
   
             <button

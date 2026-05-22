@@ -13,6 +13,8 @@ export default function SignInPage() {
    const router = useRouter()
 
   const handleCredentialsLogin = async () => {
+    if(!email || !password) return toast.error("Provide credentials")
+
     setLoading(true);
 
    try {
@@ -57,6 +59,11 @@ export default function SignInPage() {
             className="w-full border text-white rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-white"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            onKeyDown={(e)=>{
+              if(e.key==="Enter"){
+                handleCredentialsLogin()
+              }
+            }}
           />
 
           <input
@@ -65,6 +72,11 @@ export default function SignInPage() {
             className="w-full border text-white rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-white"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            onKeyDown={(e)=>{
+              if(e.key==="Enter"){
+                handleCredentialsLogin()
+              }
+            }}
           />
          
           <button
