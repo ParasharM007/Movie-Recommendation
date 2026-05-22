@@ -8,14 +8,13 @@ import { Heart, Check, Plus } from "lucide-react";
 import { useFetchMovie } from "@/helpers/hooks/queries/useFetchMovie";
 import { useUpdateUserTaste } from "@/helpers/hooks/mutation/useUpdateUserTaste";
 import poster from '../../../../public/image/poster_unavailable.png'
-import axios from "axios";
 import { useFetchMovieReviewSummary } from "@/helpers/hooks/queries/useFetchReviewSummary";
 import { useFetchEasterEggs } from "@/helpers/hooks/queries/useFetchEasterEggs";
 import { EasterEggModal } from "@/helpers/EasterEggsModal";
-import { QueryClient, useQueryClient } from "@tanstack/react-query";
+import {  useQueryClient } from "@tanstack/react-query";
 
 export default function MovieDetailsPage() {
-  const [Id, setId] = useState<string>(""); // default: Avengers Infinity War :-299536
+  // const [Id, setId] = useState<string>(""); // default: Avengers Infinity War :-299536
   // const [isLoadingReview, setIsLoadingReview] = useState(false);
   const [fetchMovieReviewSummary, setFetchMovieReviewSummary]= useState(false)
   const [fetchMovieFacts, setFetchMovieFacts] = useState(false)
@@ -29,6 +28,8 @@ export default function MovieDetailsPage() {
   if(!id){
     return <h1>Couldn't find movie id</h1>
   }
+
+  
   const cached:string | undefined = queryClient.getQueryData(['movie-review-summary', id])
   if(cached) {
 console.log("Cached ",cached)
@@ -41,7 +42,7 @@ console.log("Cached ",cached)
           const credits = data?.data?.credits;
    const movieYear = movie?.release_date?.split("-")[0] ?? "";
   const {data:reviewSummary, isFetching:isFetchingReview, isError:isErrorReview, refetch:refetchMovieSummary} = useFetchMovieReviewSummary(id,{enabled:fetchMovieReviewSummary}  )
-  const {data: facts, isFetching:isFetchingFacts, isError:isErrorFacts, refetch:refetchFacts} = useFetchEasterEggs(movie?.title ?? movie?.original_title,
+  const {data: facts, isFetching:isFetchingFacts, isError:isErrorFacts, refetch:refetchFacts} = useFetchEasterEggs(movie?.id,movie?.title ?? movie?.original_title,
     movieYear,
     {enabled: !!movie && fetchMovieFacts})
 
@@ -52,18 +53,26 @@ console.log("Cached ",cached)
  const handleMovieSummary = () => {
   setFetchMovieReviewSummary(true)
 }
+
+useEffect(() => {
+  setIsEasterModalOpen(false)
+  setFetchMovieFacts(false)
+}, [movie?.title])
 const handleMovieFacts=async(title:string)=>{
     setFetchMovieFacts(true)
     setIsEasterModalOpen(true)
+    // await queryClient.invalidateQueries({
+    //   queryKey:['movie-facts',title]
+    // })
   
 }
 
 
-useEffect(()=>{
- if(facts){
-  setIsEasterModalOpen(true)
- }
-},[facts])
+// useEffect(()=>{
+//  if(facts){
+//   setIsEasterModalOpen(true)
+//  }
+// },[facts])
 
 
 

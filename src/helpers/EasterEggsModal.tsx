@@ -19,8 +19,8 @@ export function EasterEggModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-      <div className="w-full max-w-[460px] bg-[#0f0d1a] border border-purple-500/20 rounded-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6">
+      <div className="w-full max-w-[460px] bg-[#0f0d1a] border border-purple-500/20 rounded-2xl max-h-[90vh] overflow-y-auto">
 
         
         <div className="flex items-center justify-between px-6 py-4 border-b border-purple-500/10">

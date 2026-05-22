@@ -11,12 +11,27 @@ import axios, { AxiosError } from "axios";
     }
   });
   const summary:string = res.data.data
-    if(summary) localStorage.setItem('movie-summary',summary)
+  
+    if(summary) localStorage.setItem(`movie-summary-${movieId}`,summary)
     return summary;
   }
 export const useFetchMovieReviewSummary = (id:string,{enabled}:{enabled:boolean})=>{
 
-const initialSummary = localStorage.getItem('movie-summary')
+
+const getCachedSummary=():string | undefined=>{
+    try {
+      const initialSummary= localStorage.getItem(`movie-summary-${id}`)
+    if(initialSummary) {
+       return initialSummary
+    }
+  } catch(e) {
+    console.error("Invalid JSON", e)
+    return 
+  } 
+
+  }
+
+
 
 
     return useQuery<string,AxiosError<ErrorType>>({
@@ -25,7 +40,7 @@ const initialSummary = localStorage.getItem('movie-summary')
     enabled: enabled?? true,
     refetchOnWindowFocus: false,
     retry:1,
-    initialData:initialSummary ?? undefined
+    initialData:getCachedSummary ?? undefined
   })
     
 }
