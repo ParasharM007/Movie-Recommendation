@@ -17,7 +17,7 @@ import axios, { AxiosError } from "axios";
 export const useFetchEasterEggs = (id:string,title:string, year:string,{enabled}:{enabled:boolean})=>{
   const getCachedData=():string[] | undefined=>{
     try {
-      const cachedFacts= localStorage.getItem('facts')
+      const cachedFacts= localStorage.getItem(`facts-${id}`)
     if(cachedFacts) {
        return JSON.parse(cachedFacts) 
     }
