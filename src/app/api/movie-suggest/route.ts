@@ -51,8 +51,10 @@ console.log("REQ:", requestId, "SESSION:", session);
       //we will take user's taste by UserTaste collection:-
       await dbConnect();
 
-      if (user._id) {
-      const userTaste: UserTasteInput = await getUserTaste(user._id);
+      console.log("UserID:- ",user._id)
+      if(!user.email) return apiResponse(false,"User's email is missing",400)
+      if (user._id || user.email) {
+      const userTaste: UserTasteInput = await getUserTaste(user._id, user.email);
         console.log("UserTaste:- ", userTaste);
             const titles = await generateRecommendations(userTaste);
             console.log("Ai data currently for home page:- ",titles)
