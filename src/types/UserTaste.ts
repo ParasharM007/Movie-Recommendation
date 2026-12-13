@@ -1,6 +1,5 @@
 export type UserTasteInput  = {
-  userId?:string,
-  email?:string ,
+  userId:string,
   likedGenres: string[];
   favorites: string[];
   alreadyWatched: string[];

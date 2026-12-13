@@ -26,7 +26,7 @@ export async function GET(req: Request) {
 
 console.log("REQ:", requestId, "SESSION:", session);
 
-    if (!session || !user) {
+    if (!session || !user || !user._id) {
       console.log("Sess:- ", session);
       console.log("user:- ", user);
       
@@ -52,9 +52,8 @@ console.log("REQ:", requestId, "SESSION:", session);
       await dbConnect();
 
       console.log("UserID:- ",user._id)
-      if(!user.email) return apiResponse(false,"User's email is missing",400)
-      if (user._id || user.email) {
-      const userTaste: UserTasteInput = await getUserTaste(user._id, user.email);
+      if (user._id) {
+      const userTaste: UserTasteInput = await getUserTaste(user._id);
         console.log("UserTaste:- ", userTaste);
             const titles = await generateRecommendations(userTaste);
             console.log("Ai data currently for home page:- ",titles)

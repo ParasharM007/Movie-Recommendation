@@ -2,11 +2,11 @@ import { UserTasteInput } from "@/types/UserTaste";
 import { UserTasteModel } from "../model/UserTaste.model";
 
 
-export async function getUserTaste(userId?:string, email?:string): Promise<UserTasteInput> {
-  const identifier = userId || email
-  console.log("Identifier:-  ",identifier)
+export async function getUserTaste(userId:string): Promise<UserTasteInput> {
+  
+  
   const doc = await UserTasteModel
-    .findOne({ identifier})
+    .findOne({ userId})
     .lean<{
       userId?: string;
       email?:string;
@@ -17,8 +17,7 @@ export async function getUserTaste(userId?:string, email?:string): Promise<UserT
     } | null>();
 
   return {
-    userId: doc?.userId,
-    email: doc?.email,
+    userId,
     likedGenres: doc?.likedGenres ?? [],
     favorites: doc?.favorites ?? [],
     alreadyWatched: doc?.alreadyWatched ?? [],

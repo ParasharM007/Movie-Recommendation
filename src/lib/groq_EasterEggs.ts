@@ -23,8 +23,9 @@ Rules:
         },
       ],
     });
+    // if(res) console.log("Response by ai for easter eggs:- ",res.choices[0])
 
-    return res.choices[0]?.message?.content ?? "";
+    return res.choices[0]?.message?.reasoning ?? "";
   } catch (error) {
     console.log("error in groq_EasterEggs:- ", error);
     throw error;
