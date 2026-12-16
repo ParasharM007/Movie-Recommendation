@@ -54,17 +54,22 @@ export function EasterEggModal({
             ))
           ) : (
             facts.length!==0 ? (facts.map((fact, i) => {
-              const emoji = fact.match(/^\p{Emoji}/u)?.[0] ?? "✨";
-              const text = fact.replace(/^\p{Emoji}\s*/u, "");
+              console.log(fact)
+              // const emoji = fact.match(/^\p{Emoji}/u)?.[0] ?? "✨";
+              // const text = fact.replace(/^\p{Emoji}\s*/u, "");
+              // console.log(emoji,text)
               return (
                 <div key={i} className="flex gap-3 items-start bg-white/[0.03] hover:bg-purple-500/[0.07] border border-purple-500/10 hover:border-purple-500/22 rounded-xl px-3.5 py-3 transition-all">
-                  <span className="text-lg leading-snug">{emoji}</span>
-                  <p className="text-[13px] leading-relaxed text-white/55 m-0">{text}</p>
+                  {/* <span className="text-lg leading-snug">{emoji}</span>
+                  <p className="text-[13px] leading-relaxed text-white/55 m-0">{text}</p> */}
+                  <p>{fact}</p>
+                  <br/>
                 </div>
               );
             })
               
-            ):(
+            )
+            :(
               <div className="flex gap-3 items-start bg-white/[0.03] hover:bg-purple-500/[0.07] border border-purple-500/10 hover:border-purple-500/22 rounded-xl px-3.5 py-3 transition-all">
                   
                   <p className="text-[13px] leading-relaxed text-white/55 m-0">No Facts available for now</p>

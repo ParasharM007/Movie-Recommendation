@@ -78,7 +78,7 @@ callbacks: {
      if (!account) return true 
      console.log("Provider in sign method:- ",account.provider)
     if (account?.provider !== "credentials") {
-      const existingUser = await UserModel.findOne({ email: user.email });
+      let existingUser = await UserModel.findOne({ email: user.email });
 
       if (!existingUser) {
         await UserModel.create({
@@ -87,6 +87,10 @@ callbacks: {
           provider: account.provider,
         });
       }
+      if (!existingUser) return false;
+      // Mutate the user object so the jwt callback receives these values
+      user._id = existingUser._id.toString();
+      user.isVerified = existingUser.isVerified;
     }
     return true;
   },

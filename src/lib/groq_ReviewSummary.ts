@@ -1,13 +1,13 @@
 import { groq, GROQ_MODEL } from "./groqClient";
 
 export async function generateReviewSummary(reviews: string[]): Promise<string> {
-  if (reviews.length === 0) {
+  if (reviews.length === 0 || !reviews) {
   return "No reviews available on TMDB for this movie till now.";
 }
   try{
     const res = await groq.chat.completions.create({
     model: GROQ_MODEL,
-    max_tokens: 150,
+    max_tokens: 1500,
    messages: [
     {
       role: "system",

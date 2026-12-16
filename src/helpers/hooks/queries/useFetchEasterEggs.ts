@@ -10,7 +10,9 @@ import axios, { AxiosError } from "axios";
       movieYear:year 
     }
   });
-    const sanitized= res.data.data.split('\n\n').filter(Boolean) ?? []
+  // console.log("Response in frotend :- ",res.data.data)
+    // const sanitized= res.data.data.split('\n\n').filter(Boolean) ?? []
+    const sanitized = res.data.data
     if(sanitized.length>0) localStorage.setItem(`facts-${id}`,JSON.stringify(sanitized))
     return sanitized
   }
