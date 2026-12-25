@@ -1,10 +1,8 @@
 "use client";
 import { useUpdateUserTaste } from "@/helpers/hooks/mutation/useUpdateUserTaste";
-import { ErrorType } from "@/types/ErrorType";
-import { ExpectedResponse } from "@/types/ExpectedResponse";
-import { useMutation } from "@tanstack/react-query";
-import axios, { AxiosError, AxiosResponse } from "axios";
+import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -28,10 +26,11 @@ const genres = [
 
 export default function GenreSelection() {
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
-  const [loading, setLoading] = useState(false);
 
-  const token = useSession();
-  const { mutate }=useUpdateUserTaste()
+  const { status } = useSession();
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { mutate, isPending } = useUpdateUserTaste();
 
   const toggleGenre = (genre: string) => {
     if (selectedGenres.includes(genre)) {
@@ -42,26 +41,36 @@ export default function GenreSelection() {
     }
   };
 
- const handleGenresSubmission = async () => {
-    const data = {
-      action: "add",
-      field: "likedGenres",
-      data: selectedGenres,
-    };
-    if(selectedGenres.length!==0){
-
-    if (token) {
-       
-       mutate(data)
-    
-    }else{
-      localStorage.setItem('likedGenres',JSON.stringify(selectedGenres))
+  const handleGenresSubmission = () => {
+    if (selectedGenres.length === 0) {
+      toast.error("Please select genre first!");
+      return;
     }
-  }
-    else{
-     toast.error("Please select genre first!")
+
+    if (status === "loading") return;
+
+    if (status === "authenticated") {
+      mutate(
+        {
+          action: "add",
+          field: "likedGenres",
+          data: selectedGenres,
+        },
+        {
+          onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["Liked-Genres"] });
+            queryClient.invalidateQueries({ queryKey: ["movie-recommendations"] });
+            router.push("/");
+          },
+        }
+      );
+    } else {
+      // guest after sign-up:-
+      localStorage.setItem("likedGenres", JSON.stringify(selectedGenres));
+      router.push("/sign-in");
     }
   };
+
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-black text-white px-4">
       <h1 className="text-3xl font-bold mb-2">Choose Your 5 Favorite Genres</h1>
@@ -90,8 +99,14 @@ export default function GenreSelection() {
           );
         })}
       </div>
-        <button  className="p-2 m-5 rounded-lg flex items-center justify-center cursor-pointer text-sm font-semibold 
-                 bg-gray-600 scale-110 shadow-lg shadow-gray-500/50 " onClick={handleGenresSubmission}>Submit</button>
+      <button
+        className="p-2 m-5 rounded-lg flex items-center justify-center cursor-pointer text-sm font-semibold
+                 bg-gray-600 scale-110 shadow-lg shadow-gray-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+        onClick={handleGenresSubmission}
+        disabled={isPending || status === "loading"}
+      >
+        {isPending ? "Saving..." : "Submit"}
+      </button>
     </div>
   );
 }

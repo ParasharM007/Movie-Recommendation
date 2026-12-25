@@ -18,13 +18,13 @@ export const useSignUp=()=>{
         const res= await axios.post(`/api/cred-sign-up`,data)
         return res.data
       },
-     onSuccess:()=>{
-             toast("User Registered",
+     onSuccess:(_data, variables)=>{
+             toast("Verification code sent",
               {
-                description:"user successfully registered"
+                description:"Please check your email and verify your account"
               }
              )
-             router.replace('/genres-selection')
+             router.replace(`/verify-code?email=${encodeURIComponent(variables.email)}`)
           },
           onError:(error)=>{
              toast(error.response?.data?.message ||

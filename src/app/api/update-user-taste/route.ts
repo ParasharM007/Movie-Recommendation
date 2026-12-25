@@ -77,35 +77,37 @@ export async function POST(req: Request) {
 
     const latestFiveGenres = updatedGenres.slice(-5);
 
-    await UserTasteModel.updateOne(
+    const result = await UserTasteModel.updateOne(
       { userId: user._id },
       {
         $set: {
           likedGenres: latestFiveGenres
         }
-      }
+      },
+      { upsert: true }
     );
-
+    if(result.upsertedCount===1) return apiResponse(true, "Doc created & Genres updated successfully", 200);
     return apiResponse(true, "Genres updated successfully", 200);
   }
 
 
   const updatedUser = await UserTasteModel.updateOne(
     { userId: user._id },
-    { $addToSet: { [field]: { $each: values } } }
+    { $addToSet: { [field]: { $each: values } } },
+    { upsert: true }
   );
-
-  if(!updatedUser) return apiResponse(false,`Failed to update user's ${field}`,400)
+   if(updatedUser.upsertedCount===1) return apiResponse(true, `Doc created & ${field} updated successfully`, 200);
+  
     return apiResponse(true, `Data added in ${field} successfully`, 200);
 }
 
 
 if (action === "remove") {
- const updatedUser = await UserTasteModel.updateOne(
+ await UserTasteModel.updateOne(
     { userId: user._id },
-    { $pull: { [field]: { $in: values } } }
+    { $pull: { [field]: { $in: values } } },
   );
-  if(!updatedUser) return apiResponse(false,`Failed to update user's ${field}`,400)
+  
     return apiResponse(true, `Data removed from ${field} successfully`, 200);
 }
 

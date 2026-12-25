@@ -21,17 +21,15 @@ export default function SignInPage() {
      const res= await signIn("credentials", {
        email,
        password,
-        // redirect: false
        redirect: true,
        callbackUrl: "/post-auth",
      });
      console.log(res)
       if (res?.ok) {
     toast("Login Successful");
-    router.replace("/genres-selection");
   }
    } catch (error) {
-    
+    console.log("Failed to login",error)
    }
    finally{
 

@@ -28,9 +28,10 @@ export async function POST(request: Request) {
         UserByEmail.verifyCode = otp;
         // 1 hour in millisecond
         UserByEmail.verifyCodeExpiry = new Date(Date.now() + 3600000);
+        await UserByEmail.save()
       }
     } else {
-
+      // user came for first time:-
       const hashedPassword = await bcrypt.hash(password, 10);
       const codeExpiry = new Date();
       codeExpiry.setHours(codeExpiry.getHours() + 1);

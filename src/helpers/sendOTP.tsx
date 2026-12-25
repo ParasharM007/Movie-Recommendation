@@ -1,22 +1,42 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 
 type OTPInputProps = {
   length?: number;
-  value?:string
+  value?: string;
   onComplete: (otp: string) => void;
+  onChange?: (otp: string) => void;
 };
-export function OTPInput({length = 6,value="", onComplete}:OTPInputProps) {
-  const [otp, setOtp] = useState<string[]>(new Array(length).fill(""));
+
+const toOtpArray = (value: string, length: number) => {
+  const otpArray = new Array<string>(length).fill("");
+  value
+    .slice(0, length)
+    .split("")
+    .forEach((digit, index) => {
+      otpArray[index] = digit;
+    });
+  return otpArray;
+};
+
+export function OTPInput({
+  length = 6,
+  value = "",
+  onComplete,
+  onChange,
+}: OTPInputProps) {
+  // `value` seeds the input (e.g. from an email link); typing is tracked internally.
+  const [otp, setOtp] = useState<string[]>(() => toOtpArray(value, length));
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
 
-   useEffect(() => {
-    if (value) {
-      const otpArray = value.slice(0, length).split("");
-      setOtp(otpArray);
+  const emit = (nextOtp: string[]) => {
+    const combined = nextOtp.join("");
+    onChange?.(combined);
+    if (combined.length === length) {
+      onComplete?.(combined);
     }
-  }, [value, length]);
+  };
 
-  const handleChange = (value:any, index:number) => {
+  const handleChange = (value: string, index: number) => {
     if (!/^[0-9]?$/.test(value)) return;
 
     const newOtp = [...otp];
@@ -27,33 +47,24 @@ export function OTPInput({length = 6,value="", onComplete}:OTPInputProps) {
       inputsRef.current[index + 1]?.focus();
     }
 
-    const finalOtp = newOtp.join("");
-    if (finalOtp.length === length) {
-      onComplete?.(finalOtp);
-    }
+    emit(newOtp);
   };
 
-  const handleKeyDown = (e:React.KeyboardEvent<HTMLInputElement>, index:number) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, index: number) => {
     if (e.key === "Backspace" && !otp[index] && index > 0) {
       inputsRef.current[index - 1]?.focus();
     }
   };
 
-  const handlePaste = (e:React.ClipboardEvent<HTMLInputElement>) => {
-    const pasteData = e.clipboardData.getData("text").slice(0, length);
-    if (!/^\d+$/.test(pasteData)) return;
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasteData = e.clipboardData.getData("text").trim().slice(0, length);
+    if (pasteData.length !== length || !/^\d+$/.test(pasteData)) return;
 
-    const newOtp:string[] = pasteData.split("");
+    const newOtp: string[] = pasteData.split("");
     setOtp(newOtp);
 
-     newOtp.forEach((digit:string, index:number) => {
-    if (inputsRef.current[index]) {
-      inputsRef.current[index]!.value = digit;
-    }
-  });
-
     inputsRef.current[length - 1]?.focus();
-    onComplete?.(pasteData);
+    emit(newOtp);
   };
 
   return (
